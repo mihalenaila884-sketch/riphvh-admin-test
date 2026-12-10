@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: Правила администрации RipHVH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #05070a;
+  --panel: rgba(22, 27, 34, 0.6);
+  --panel2: rgba(28, 36, 48, 0.8);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #e6edf3;
+  --muted: #8b98a5;
+  --accent: #f0a500;
+  --accent2: #ffc93c;
+  --green: #3fb950;
+  --red: #f85149;
+  --blue: #58a6ff;
+  --font: 'Montserrat', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--font);
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Красивый переливающийся фон */
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at 50% 50%, rgba(240, 165, 0, 0.05) 0%, transparent 40%),
+              radial-gradient(circle at 80% 20%, rgba(88, 166, 255, 0.05) 0%, transparent 40%);
+  animation: rotateBg 30s linear infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+@keyframes rotateBg { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* Стеклянные панели */
+.screen {
+  max-width: 720px;
+  width: 100%;
+  background: var(--panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px;
+  margin-top: 40px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+  animation: slideUp 0.5s ease-out;
+}
+.screen.hidden { display: none; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.screen h1 { font-size: 26px; color: var(--accent2); margin-bottom: 8px; text-align: center; letter-spacing: 0.5px; text-shadow: 0 0 20px rgba(240,165,0,0.3); }
+.screen .sub { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+input[type=text] {
+  width: 100%; padding: 16px; background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+  border-radius: 12px; color: var(--text); font-size: 16px; font-family: var(--font);
+  margin-bottom: 20px; transition: all 0.3s;
+}
+input[type=text]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 15px rgba(240,165,0,0.2); }
+
+button {
+  font-family: var(--font); font-size: 16px; font-weight: 700; padding: 16px 24px;
+  border: none; border-radius: 12px; cursor: pointer; transition: all 0.3s;
+  background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #000;
+  width: 100%; margin-bottom: 12px; letter-spacing: 0.5px;
+}
+button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(240,165,0,0.4); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.secondary { background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--border); }
+button.secondary:hover { background: rgba(255,255,255,0.1); box-shadow: none; transform: none; }
+
+.error { color: var(--red); font-size: 14px; margin-top: 12px; text-align: center; min-height: 20px; font-weight: 600; }
+.hint { color: var(--muted); font-size: 13px; margin-top: 20px; text-align: center; }
+
+/* Правила (Аккордеон) */
+.rules-container { max-height: 45vh; overflow-y: auto; padding-right: 10px; margin-bottom: 24px; }
+.rules-container::-webkit-scrollbar { width: 6px; }
+.rules-container::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 10px; }
+.rules-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+.rules-container::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+.card { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; text-align: left; transition: border-color 0.3s; }
+.card:hover { border-color: rgba(255,255,255,0.2); }
+.card-header { display: flex; align-items: center; gap: 12px; padding: 16px; cursor: pointer; user-select: none; font-weight: 600; }
+.card-header .icon { font-size: 20px; }
+.card-header h2 { font-size: 15px; flex: 1; margin: 0; color: var(--accent2); }
+.card-header .arrow { color: var(--muted); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-size: 12px; }
+.card.open .card-header .arrow { transform: rotate(90deg); color: var(--accent); }
+.card-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; padding: 0 16px; font-size: 14px; }
+.card.open .card-body { max-height: 2000px; padding: 0 16px 16px; border-top: 1px solid var(--border); }
+.card-body ul { list-style: none; padding-left: 0; margin-top: 10px; }
+.card-body li { padding: 8px 0 8px 24px; position: relative; border-bottom: 1px dashed rgba(255,255,255,0.05); }
+.card-body li:last-child { border-bottom: none; }
+.card-body li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); }
+.card-body b { color: #fff; }
+.card-body .pun { color: var(--red); font-weight: 600; }
+.card-body .ok { color: var(--green); font-weight: 600; }
+
+/* Прогресс-бар */
+.progress-container { width: 100%; height: 8px; background: rgba(0,0,0,0.3); border-radius: 10px; margin-bottom: 24px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.5); }
+.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 10px; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 10px rgba(240,165,0,0.5); }
+
+.quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 14px; font-weight: 600; }
+.quiz-header .nick { color: var(--accent2); background: rgba(240,165,0,0.1); padding: 4px 12px; border-radius: 20px; border: 1px solid rgba(240,165,0,0.2); }
+
+.question { background: var(--panel2); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; text-align: left; transition: transform 0.2s; }
+.question:hover { transform: translateX(4px); border-color: rgba(255,255,255,0.15); }
+.q-text { font-weight: 600; margin-bottom: 16px; font-size: 15px; display: flex; align-items: flex-start; }
+.q-num { display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: #000; font-weight: 800; width: 26px; height: 26px; border-radius: 8px; margin-right: 12px; font-size: 14px; flex-shrink: 0; }
+
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s; font-size: 14.5px; background: rgba(0,0,0,0.2); }
+.option:hover { background: rgba(88,166,255,0.1); border-color: var(--blue); }
+.option input[type="radio"] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border: 2px solid var(--muted); border-radius: 50%; position: relative; cursor: pointer; outline: none; flex-shrink: 0; transition: all 0.2s; }
+.option input[type="radio"]:checked { border-color: var(--accent); }
+.option input[type="radio"]:checked::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 8px var(--accent); }
+.option:has(input:checked) { border-color: var(--accent); background: rgba(240,165,0,0.08); }
+
+/* Результаты */
+.result-score { font-size: 72px; font-weight: 800; text-align: center; margin: 20px 0; line-height: 1; text-shadow: 0 0 30px currentColor; }
+.result-score.pass { color: var(--green); }
+.result-score.fail { color: var(--red); }
+.result-title { text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.result-title.pass { color: var(--green); }
+.result-title.fail { color: var(--red); }
+.result-sub { text-align: center; color: var(--muted); margin-bottom: 32px; font-size: 15px; }
+
+/* Админка */
+.admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin-table th, .admin-table td { padding: 14px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+.admin-table th { color: var(--accent2); font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+.admin-table tr { transition: background 0.2s; }
+.admin-table tr:hover td { background: rgba(255,255,255,0.03); }
+.admin-table .score-pass { color: var(--green); font-weight: 800; background: rgba(63,185,80,0.1); padding: 4px 8px; border-radius: 6px; }
+.admin-table .score-fail { color: var(--red); font-weight: 800; background: rgba(248,81,73,0.1); padding: 4px 8px; border-radius: 6px; }
+.stat-box { background: var(--panel2); padding: 16px 24px; border-radius: 12px; border: 1px solid var(--border); }
+.stat-box .label { color: var(--muted); font-size: 12px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+.stat-box .value { font-size: 26px; font-weight: 800; }
+
+.spinner { width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 600px) {
+  .screen { padding: 24px; margin-top: 10px; border-radius: 16px; }
+  .screen h1 { font-size: 20px; }
+  .result-score { font-size: 56px; }
+}
+</style>
+</head>
+<body>
+
+<div id="loading" class="screen">
+  <div class="spinner"></div>
+  <p style="text-align:center;color:var(--muted)">Подключение...</p>
+</div>
+
+<div id="setup-screen" class="screen hidden">
+  <h1>⚙️ Сайт не настроен</h1>
+  <p class="sub">Владелец должен заполнить конфиг Firebase и Discord webhook в коде файла</p>
+</div>
+
+<div id="login-screen" class="screen hidden">
+  <h1>📝 Тест: Правила администрации</h1>
+  <p class="sub">RipHVH · одна попытка на человека</p>
+  <input type="text" id="nickname" placeholder="Введите ваш игровой ник" maxlength="32" autocomplete="off">
+  <button id="startBtn">Перейти к правилам</button>
+  <div id="loginError" class="error"></div>
+  <p class="hint">⚠️ На одного человека — одна попытка. Вводите ник без ошибок.</p>
+</div>
+
+<!-- ЭКРАН С ПРАВИЛАМИ -->
+<div id="rules-screen" class="screen hidden">
+  <h1>📚 Правила для администраторов</h1>
+  <p class="sub">Внимательно изучите правила перед началом теста</p>
+  
+  <div class="rules-container">
+    <div class="card" onclick="this.classList.toggle('open')">
+      <div class="card-header"><span class="icon">📌</span><h2>Общие положения</h2><span class="arrow">▶</span></div>
+      <div class="card-body">
+        <ul>
+          <li>Заходя на сервер, вы соглашаетесь с правилами.</li>
+          <li>Действует <b>прецедентная система</b>.</li>
+          <li><b>Баны</b> — только за обман/мошенничество и серьёзный вред проекту. За игровые нарушения — <span class="ok">только мут и гаг</span>.</li>
+          <li>Деструктивные действия против проекта. <span class="pun">Мут/гаг 1–7 дней; при вреде — бан.</span></li>
+          <li>Запрещён докс (перс. информация). <span class="pun">Бан 14 дней / навсегда / ЧСП.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" onclick="this.classList.toggle('open')">
+      <div class="card-header"><span class="icon">✅</span><h2>Обязанности</h2><span class="arrow">▶</span></div>
+      <div class="card-body">
+        <ul>
+          <li>Соблюдать норму онлайна: <b>11 часов в неделю</b>.</li>
+          <li>Иметь Discord, привязанный к аккаунту.</li>
+          <li>Отвечать на вопросы игроков (или перенаправлять в поддержку).</li>
+          <li>Хранить доказательства нарушения <b>не менее 48 часов</b>.</li>
+          <li>Сообщать Главному Администратору о нарушениях других админов.</li>
+          <li>Соблюдать субординацию и не разглашать внутреннюю информацию.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" onclick="this.classList.toggle('open')">
+      <div class="card-header"><span class="icon">🚫</span><h2>Запреты для админов</h2><span class="arrow">▶</span></div>
+      <div class="card-body">
+        <ul>
+          <li>Бездействие при нарушении игрока.</li>
+          <li>Злоупотребление админ-панелью (гравитация, скорость, HP, шлепки).</li>
+          <li>Использование функционала «ради прикола» или личной выгоды.</li>
+          <li>Провокации, месть, давление, конфликты.</li>
+          <li>Нарушение нейтральности (симпатии/антипатии).</li>
+          <li>Слив админ-панели <span class="pun">→ ЧСП</span>.</li>
+          <li>Обход заморозки прав <span class="pun">→ снятие с должности</span>.</li>
+          <li>Два выговора <span class="pun">→ снятие или заморозка</span>. Выговор сгорает через 2 недели.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" onclick="this.classList.toggle('open')">
+      <div class="card-header"><span class="icon">⚖️</span><h2>Наказания и общение</h2><span class="arrow">▶</span></div>
+      <div class="card-body">
+        <ul>
+          <li>Бан — только при весомых причинах и с доказательствами.</li>
+          <li>Не злоупотреблять мутами, учитывать обстоятельства.</li>
+          <li>За незначительные нарушения — предпочтительно предупреждение.</li>
+          <li>Общение с игроками только уважительно и официально-делово.</li>
+          <li>Запрещены переход на личности и фамильярность.</li>
+          <li>Администрация поддерживает порядок, а не создаёт проблемы.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <button id="proceedToQuizBtn">Я изучил правила, начать тест</button>
+</div>
+
+<div id="quiz-screen" class="screen hidden">
+  <div class="quiz-header">
+    <span>👤 <span class="nick" id="quizNickname"></span></span>
+    <span id="progressText" style="color:var(--muted); font-weight:600;">0 / 10</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div id="questionsContainer"></div>
+  <button id="submitBtn">Завершить тест</button>
+  <div id="quizError" class="error"></div>
+</div>
+
+<div id="result-screen" class="screen hidden">
+  <h1>Результат теста</h1>
+  <div class="result-title" id="resultTitle"></div>
+  <div class="result-score" id="resultScore"></div>
+  <p class="result-sub" id="resultSub"></p>
+  <div id="resultDetails"></div>
+</div>
+
+<div id="admin-screen" class="screen hidden" style="max-width:1000px">
+  <div class="admin-header">
+    <h1 style="margin:0;text-align:left; color:var(--text); text-shadow:none; font-size:22px;">📊 Результаты тестов</h1>
+    <div>
+      <button class="secondary" id="refreshBtn" style="width:auto;padding:10px 20px;font-size:14px;margin-right:12px;margin-bottom:0;">🔄 Обновить</button>
+      <button class="secondary" id="exportBtn" style="width:auto;padding:10px 20px;font-size:14px;margin-bottom:0;">📥 CSV</button>
+    </div>
+  </div>
+  <div id="adminContent">Загрузка...</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAE25XQsyRW-siK96xC_b5owlDKUtc8owM",
+  authDomain: "admins-3c7f6.firebaseapp.com",
+  databaseURL: "https://admins-3c7f6-default-rtdb.firebaseio.com",
+  projectId: "admins-3c7f6",
+  storageBucket: "admins-3c7f6.firebasestorage.app",
+  messagingSenderId: "134073598232",
+  appId: "1:134073598232:web:0d45733bb6db5a37465e6d",
+  measurementId: "G-V6SKWHSVG0"
+};
+
+const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1580706265758441483/ArWgqvRsO7ikTxW7VOiNfBfG-vgpfPad17hfT2ZTPoLWL01lMKzgX4-fxXPK8Jvpn40K";
+const ADMIN_PASSWORD = "riphvh_admin_2024";
+
+const QUESTIONS = [
+  { id:'q1', text:'Какое наказание предусмотрено за деструктивные действия против проекта (без серьёзного вреда)?',
+    options:[{v:'a',label:'а) Бан навсегда'},{v:'b',label:'б) Мут и гаг от 1 до 7 дней'},{v:'c',label:'в) Предупреждение'}], correct:'b' },
+  { id:'q2', text:'Что обязан сделать администратор, заметивший нарушение со стороны другого администратора?',
+    options:[{v:'a',label:'а) Сообщить Главному Администратору или вышестоящему руководству'},{v:'b',label:'б) Промолчать'},{v:'c',label:'в) Самостоятельно наказать нарушителя'}], correct:'a' },
+  { id:'q3', text:'Сколько часов в неделю составляет норма активности администратора?',
+    options:[{v:'a',label:'а) 5 часов'},{v:'b',label:'б) 20 часов'},{v:'c',label:'в) 11 часов'}], correct:'c' },
+  { id:'q4', text:'Какие наказания разрешено выдавать за игровые нарушения (кроме обмана и вреда проекту)?',
+    options:[{v:'a',label:'а) Только мут и гаг'},{v:'b',label:'б) Только бан'},{v:'c',label:'в) Любые наказания на усмотрение админа'}], correct:'a' },
+  { id:'q5', text:'Что категорически запрещено делать с административным функционалом?',
+    options:[{v:'a',label:'а) Использовать для выполнения обязанностей'},{v:'b',label:'б) Использовать в развлекательных целях или для личной выгоды'},{v:'c',label:'в) Использовать для выдачи наказаний по регламенту'}], correct:'b' },
+  { id:'q6', text:'Сколько времени администратор обязан хранить доказательства нарушения?',
+    options:[{v:'a',label:'а) Не менее 48 часов'},{v:'b',label:'б) 1 час'},{v:'c',label:'в) 10 минут'}], correct:'a' },
+  { id:'q7', text:'Какое наказание грозит администратору за слив административной панели?',
+    options:[{v:'a',label:'а) Выговор'},{v:'b',label:'б) Снятие с должности'},{v:'c',label:'в) ЧСП'}], correct:'c' },
+  { id:'q8', text:'За что администратор имеет право выдать бан игроку?',
+    options:[{v:'a',label:'а) За помеху игре'},{v:'b',label:'б) За обман, мошенничество и серьёзный вред серверу'},{v:'c',label:'в) За использование читов без вреда серверу'}], correct:'b' },
+  { id:'q9', text:'Что обязан сделать администратор, если он не знает ответа на вопрос игрока?',
+    options:[{v:'a',label:'а) Проигнорировать вопрос'},{v:'b',label:'б) Придумать любой ответ'},{v:'c',label:'в) Перенаправить игрока в службу поддержки'}], correct:'c' },
+  { id:'q10', text:'Что происходит с выговором администратора через 2 недели после его получения?',
+    options:[{v:'a',label:'а) Аннулируется'},{v:'b',label:'б) Превращается в бан'},{v:'c',label:'в) Остается навсегда'}], correct:'a' }
+];
+
+const $ = s => document.querySelector(s);
+const show = id => { document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden')); $('#'+id).classList.remove('hidden'); };
+const isConfigured = () => !firebaseConfig.apiKey.includes('YOUR_');
+
+let db, currentNick='';
+
+async function init() {
+  if (!isConfigured()) { show('setup-screen'); return; }
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getDatabase(app);
+    await signInAnonymously(getAuth(app));
+  } catch(e) { console.error(e); show('setup-screen'); return; }
+
+  const params = new URLSearchParams(location.search);
+  if (params.get('admin') === '1') {
+    const p = params.get('p') || prompt('Пароль администратора:');
+    if (p === ADMIN_PASSWORD) { showAdmin(); }
+    else { alert('Неверный пароль'); show('login-screen'); }
+    return;
+  }
+  show('login-screen');
+}
+
+$('#startBtn').addEventListener('click', startTest);
+$('#nickname').addEventListener('keydown', e => { if (e.key === 'Enter') startTest(); });
+
+function normalizeNick(n) { return n.toLowerCase().replace(/[.#$\[\]\/\s]/g, '_'); }
+
+async function startTest() {
+  const nick = $('#nickname').value.trim();
+  const err = $('#loginError');
+  err.textContent = '';
+  if (nick.length < 2) { err.textContent = 'Введите ник (минимум 2 символа)'; return; }
+
+  const btn = $('#startBtn');
+  btn.disabled = true; btn.textContent = 'Проверяем...';
+
+  try {
+    const snap = await get(ref(db, 'attempts/' + normalizeNick(nick)));
+    if (snap.exists()) {
+      err.textContent = '❌ Этот ник уже проходил тест. Одна попытка на человека.';
+      btn.disabled = false; btn.textContent = 'Перейти к правилам';
+      return;
+    }
+    currentNick = nick;
+    show('rules-screen');
+  } catch(e) {
+    console.error(e);
+    err.textContent = 'Ошибка сети. Попробуйте ещё раз.';
+    btn.disabled = false; btn.textContent = 'Перейти к правилам';
+  }
+}
+
+$('#proceedToQuizBtn').addEventListener('click', () => {
+  renderQuiz();
+  show('quiz-screen');
+});
+
+function renderQuiz() {
+  $('#quizNickname').textContent = currentNick;
+  const c = $('#questionsContainer');
+  c.innerHTML = QUESTIONS.map((q,i)=>`
+    <div class="question">
+      <div class="q-text"><span class="q-num">${i+1}</span>${q.text}</div>
+      <div class="options">
+        ${q.options.map(o=>`<label class="option"><input type="radio" name="${q.id}" value="${o.v}"><span>${o.label}</span></label>`).join('')}
+      </div>
+    </div>`).join('');
+  updateProgress();
+  c.addEventListener('change', updateProgress);
+}
+
+function updateProgress() {
+  const n = QUESTIONS.filter(q=>document.querySelector(`input[name="${q.id}"]:checked`)).length;
+  const percent = (n / QUESTIONS.length) * 100;
+  $('#progressBar').style.width = percent + '%';
+  $('#progressText').textContent = `${n} / ${QUESTIONS.length}`;
+}
+
+$('#submitBtn').addEventListener('click', submitTest);
+
+async function submitTest() {
+  const err = $('#quizError');
+  err.textContent = '';
+  const ans = {};
+  let all = true;
+  QUESTIONS.forEach(q => {
+    const c = document.querySelector(`input[name="${q.id}"]:checked`);
+    if (!c) { all = false; return; }
+    ans[q.id] = c.value;
+  });
+  if (!all) { err.textContent = '⚠️ Ответьте на все вопросы'; return; }
+
+  const btn = $('#submitBtn');
+  btn.disabled = true; btn.textContent = 'Отправляем...';
+
+  let score = 0;
+  QUESTIONS.forEach(q => { if (ans[q.id] === q.correct) score++; });
+
+  const data = { nickname: currentNick, score, answers: ans, timestamp: Date.now() };
+
+  try {
+    await set(ref(db, 'attempts/' + normalizeNick(currentNick)), data);
+  } catch(e) {
+    console.error(e);
+    err.textContent = '❌ Ник уже был использован. Обратитесь к админу.';
+    btn.disabled = false; btn.textContent = 'Завершить тест';
+    return;
+  }
+
+  sendWebhook(data);
+  showResult(score, ans);
+}
+
+async function sendWebhook(data) {
+  if (!DISCORD_WEBHOOK_URL || DISCORD_WEBHOOK_URL.includes('YOUR_')) return;
+  try {
+    const formatted = QUESTIONS.map((q,i)=>{
+      const a = data.answers[q.id];
+      return `${i+1}. ${a===q.correct?'✅':'❌'}`;
+    }).join(' | ');
+    
+    const isPass = data.score >= 6;
+
+    await fetch(DISCORD_WEBHOOK_URL, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        username:'RipHVH · Тест',
+        embeds:[{
+          title:'📋 Новый результат теста',
+          color: isPass ? 0x3fb950 : 0xf85149,
+          fields:[
+            {name:'👤 Ник',value:data.nickname,inline:true},
+            {name:'✅ Результат',value:`${data.score}/10`,inline:true},
+            {name:'📅 Дата',value:new Date(data.timestamp).toLocaleString('ru-RU'),inline:false},
+            {name:'📝 Ответы',value:formatted,inline:false}
+          ],
+          timestamp:new Date(data.timestamp).toISOString()
+        }]
+      })
+    });
+  } catch(e) { console.warn('Webhook failed:',e); }
+}
+
+function showResult(score, ans) {
+  const pass = score >= 6;
+  $('#resultTitle').textContent = pass ? '✅ Тест сдан' : '❌ Тест не сдан';
+  $('#resultTitle').className = 'result-title ' + (pass?'pass':'fail');
+  $('#resultScore').textContent = score + '/10';
+  $('#resultScore').className = 'result-score ' + (pass?'pass':'fail');
+  $('#resultSub').textContent = 'Результат отправлен администрации. Спасибо!';
+  
+  $('#resultDetails').innerHTML = QUESTIONS.map((q,i)=>{
+    const ok = ans[q.id] === q.correct;
+    return `<div class="question" style="padding: 16px;">
+      <div class="q-text" style="font-size:14px; margin-bottom:8px;"><span class="q-num" style="width:22px;height:22px;font-size:12px;">${i+1}</span>${q.text}</div>
+      <div style="padding-left:34px;font-size:14px;font-weight:600;color:${ok?'var(--green)':'var(--red)'}">${ok?'✅ Верно':'❌ Неверно'}</div>
+    </div>`;
+  }).join('');
+  show('result-screen');
+}
+
+async function showAdmin() { show('admin-screen'); await loadAdmin(); }
+
+async function loadAdmin() {
+  const c = $('#adminContent');
+  c.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div>Загрузка...</div>';
+  try {
+    const snap = await get(ref(db, 'attempts'));
+    const data = snap.val() || {};
+    const entries = Object.values(data).sort((a,b)=>b.timestamp-a.timestamp);
+    if (!entries.length) { c.innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px">Пока никто не проходил тест</p>'; return; }
+
+    const passed = entries.filter(e=>e.score>=6).length;
+    const avg = (entries.reduce((s,e)=>s+e.score,0)/entries.length).toFixed(1);
+    
+    c.innerHTML = `
+      <div style="display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap">
+        <div class="stat-box"><div class="label">Всего</div><div class="value">${entries.length}</div></div>
+        <div class="stat-box"><div class="label">Сдали</div><div class="value" style="color:var(--green)">${passed}</div></div>
+        <div class="stat-box"><div class="label">Не сдали</div><div class="value" style="color:var(--red)">${entries.length-passed}</div></div>
+        <div class="stat-box"><div class="label">Средний</div><div class="value" style="color:var(--accent2)">${avg}/10</div></div>
+      </div>
+      <div style="overflow-x:auto; background:rgba(0,0,0,0.2); border-radius:12px; border:1px solid var(--border);">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Ник</th><th>Результат</th><th>Дата</th><th>Ответы</th></tr></thead>
+          <tbody>${entries.map((e,i)=>`<tr>
+            <td style="color:var(--muted)">${i+1}</td>
+            <td><b>${esc(e.nickname)}</b></td>
+            <td><span class="${e.score>=6?'score-pass':'score-fail'}">${e.score}/10</span></td>
+            <td style="color:var(--muted);font-size:13px">${new Date(e.timestamp).toLocaleString('ru-RU')}</td>
+            <td style="font-family:monospace;font-size:13px;color:var(--accent)">${Object.values(e.answers||{}).join('')}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>`;
+    window._adminData = entries;
+  } catch(e) { console.error(e); c.innerHTML = '<p style="color:var(--red);text-align:center;">Ошибка загрузки</p>'; }
+}
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+$('#refreshBtn').addEventListener('click', loadAdmin);
+$('#exportBtn').addEventListener('click', () => {
+  const entries = window._adminData || [];
+  if (!entries.length) return;
+  const rows = [['Ник','Результат','Дата',...QUESTIONS.map((q,i)=>'Вопрос '+(i+1))]];
+  entries.forEach(e => rows.push([e.nickname, e.score+'/10', new Date(e.timestamp).toLocaleString('ru-RU'), ...QUESTIONS.map(q=>e.answers?.[q.id]||'')]));
+  const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url;
+  a.download = 'test-results-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click(); URL.revokeObjectURL(url);
+});
+
+init();
+</script>
+</body>
+</html>
